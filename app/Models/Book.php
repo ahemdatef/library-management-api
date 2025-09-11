@@ -36,6 +36,11 @@ class Book extends Model
         return $this->hasMany(Borrowing::class);
     }
 
+    public function isAvailable(): bool
+    {
+        return $this->available_copies > 0;
+    }
+
     // Decrement available copiew when borrowed
     public function borrow(): void
     {

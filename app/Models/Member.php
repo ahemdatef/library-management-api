@@ -29,7 +29,7 @@ class Member extends Model
         return $this->hasMany(Borrowing::class);
     }
 
-    public function activeBorrowing(): HasMany
+    public function activeBorrowings(): HasMany
     {
         return $this->borrowings()->where('status', 'borrowed');
     }
