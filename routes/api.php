@@ -16,40 +16,46 @@ use Illuminate\Support\Facades\Route;
 //     return $request->user();
 // })->middleware('auth:sanctum');
 
-// authentication routes
-Route::post('/auth/register', [AuthController::class, 'register']);
-Route::post('/auth/login', [AuthController::class, 'login']);
+Route::prefix('v1')->group(function () {
+    // authentication routes
+    Route::post('/auth/register', [AuthController::class, 'register']);
+    Route::post('/auth/login', [AuthController::class, 'login']);
+});
 
 Route::middleware('auth:sanctum')->group(function () {
-    // Users
-    Route::get('/auth/user', [AuthController::class, 'user']);
-    Route::get('/auth/logout', [AuthController::class, 'logout']);
 
-    // Author routes
-    Route::apiResource('authors', AuthorController::class);
+    Route::prefix('v1')->group(function () {
 
-    // Book routes
-    Route::apiResource('books', BookController::class);
+        // Users
+        Route::get('/auth/user', [AuthController::class, 'user']);
+        Route::get('/auth/logout', [AuthController::class, 'logout']);
 
-    // Member routes
-    Route::apiResource('members', MemberController::class);
+        // Author routes
+        Route::apiResource('authors', AuthorController::class);
 
-    // Borrowing routes
-    Route::apiResource('borrowings', BorrowingController::class)->only(['index', 'store', 'show']);
+        // Book routes
+        Route::apiResource('books', BookController::class);
 
-    // return & overdue
-    Route::get('/borrowings/overdue/list', [BorrowingController::class, 'overdue']);
-    Route::post('/borrowings/{borrowing}/return', [BorrowingController::class, 'returnBook']);
+        // Member routes
+        Route::apiResource('members', MemberController::class);
 
-    // statisticis
-    Route::get('statistics', function () {
-        return response()->json([
-            'total_books' => Book::count(),
-            'total_authors' => Author::count(),
-            'total_members' => Member::count(),
-            'books_borrowed' => Borrowing::where('status', 'borrowed')->count(),
-            'overdue_borrowings' => Borrowing::where('status', 'overdue')->count(),
-        ]);
+        // Borrowing routes
+        Route::apiResource('borrowings', BorrowingController::class)->only(['index', 'store', 'show']);
+
+        // return & overdue
+        Route::get('/borrowings/overdue/list', [BorrowingController::class, 'overdue']);
+        Route::post('/borrowings/{borrowing}/return', [BorrowingController::class, 'returnBook']);
+
+        // statisticis
+        Route::get('statistics', function () {
+            return response()->json([
+                'total_books' => Book::count(),
+                'total_authors' => Author::count(),
+                'total_members' => Member::count(),
+                'books_borrowed' => Borrowing::where('status', 'borrowed')->count(),
+                'overdue_borrowings' => Borrowing::where('status', 'overdue')->count(),
+            ]);
+        });
     });
 });
 
